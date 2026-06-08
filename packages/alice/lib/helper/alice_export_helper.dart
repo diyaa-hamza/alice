@@ -39,10 +39,18 @@ class AliceExportHelper {
       );
     }
 
+    // iOS/iPadOS requires a non-zero source rect to anchor the share popover,
+    // otherwise SharePlus throws `sharePositionOrigin: argument must be set`.
+    // Derive it from the current view's render box when available.
+    final RenderBox? box = context.findRenderObject() as RenderBox?;
+
     await SharePlus.instance.share(
       ShareParams(
         text: callLog,
         subject: context.i18n(AliceTranslationKey.emailSubject),
+        sharePositionOrigin: box != null && box.hasSize
+            ? box.localToGlobal(Offset.zero) & box.size
+            : null,
       ),
     );
 
